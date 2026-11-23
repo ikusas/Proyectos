@@ -72,7 +72,7 @@ main { padding-block: 32px 48px; display: flex; flex-direction: column; gap: 24p
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 label.f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; min-width: 0; }
-input[type=text], input[type=number], input[type=date], select, textarea {
+input[type=text], input[type=email], input[type=number], input[type=date], select, textarea {
   border: 1px solid var(--gris-claro); border-radius: 8px; padding: 10px 12px; background: var(--superficie); width: 100%; font-weight: 400; font-size: 15px;
 }
 textarea { min-height: 96px; resize: vertical; }
@@ -131,6 +131,14 @@ textarea { min-height: 96px; resize: vertical; }
 .ruta b { display: block; color: var(--morado); }
 
 .final { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.envio { margin-top: 8px; border-radius: var(--radio-md); background: var(--morado-suave); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.envio h3 { font-size: 17px; font-weight: 700; }
+.autoriza { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; cursor: pointer; }
+.autoriza input { accent-color: var(--morado); margin-top: 3px; flex: none; }
+.autoriza a { color: var(--morado); font-weight: 700; }
+.envio-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ok { color: var(--exito-texto); font-weight: 700; }
+.err { color: var(--error-texto); font-weight: 700; }
 footer { text-align: center; font-size: 13px; color: var(--grafito); padding-block: 0 40px; }
 footer b { color: var(--morado); }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--petroleo); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
@@ -198,6 +206,7 @@ footer b { color: var(--morado); }
       <label class="f">Sector<input type="text" id="sector" placeholder="Ej.: alimentos, metalmecánica"></label>
       <label class="f">Número de personas<input type="number" id="personas" min="1" placeholder="Ej.: 15"></label>
       <label class="f">Responsable del ejercicio<input type="text" id="responsable" placeholder="Nombre y cargo"></label>
+      <label class="f">Correo de contacto<input type="email" id="correo" placeholder="nombre@empresa.com" autocomplete="email"></label>
       <label class="f">Fecha<input type="date" id="fecha"></label>
     </div>
   </section>
@@ -273,19 +282,34 @@ footer b { color: var(--morado); }
         <button type="button" class="btn line small" id="btnLimpiar">Borrar todo</button>
         <button type="button" class="btn solid" id="btnPdf">Descargar PDF</button>
       </div>
+      <div class="envio" id="envio" hidden>
+        <div>
+          <h3>Comparte tu Task Map con IKU</h3>
+          <p class="hint">Así tu consultor de Fábricas de Productividad puede acompañarte en el siguiente paso.</p>
+        </div>
+        <label class="autoriza"><input type="checkbox" id="autoriza"> <span>Autorizo a IKU S.A.S BIC a tratar los datos de este formulario para acompañar a mi empresa en el programa Fábricas de Productividad, según la Ley 1581 de 2012. <a href="[URL de la política de tratamiento de datos]" target="_blank" rel="noopener">Política de tratamiento de datos</a>.</span></label>
+        <div class="envio-row">
+          <button type="button" class="btn solid" id="btnEnviar">Enviar a IKU</button>
+          <span class="muted" id="envioEstado" role="status" aria-live="polite"></span>
+        </div>
+      </div>
       <p class="aviso" id="confirmLimpiar" hidden>¿Seguro? Se borra todo lo que escribiste en este navegador. <button type="button" class="btn line small" id="btnSiLimpiar">Sí, borrar</button> <button type="button" class="btn line small" id="btnNoLimpiar">Cancelar</button></p>
     </div>
   </section>
 
 </main>
 
-<footer><b>IKU Innovation</b> · iku.com.co · Tus respuestas no se envían a ningún servidor.</footer>
+<footer><b>IKU Innovation</b> · iku.com.co · <span id="footNota">Tus respuestas se guardan solo en este navegador.</span></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="printArea"></div>
 
 <script>
 (function () {
   "use strict";
+  /* CONFIGURACIÓN: pega aquí la URL de la aplicación web de Google Apps Script
+     (termina en /exec). Si queda vacía, el botón «Enviar a IKU» no aparece. */
+  var URL_ENVIO = "";
+
   var KEY = "iku-taskmap-v1";
   var MAX = 6;
   var VALORES = ["Muy bajo", "Bajo", "Medio", "Alto", "Crítico"];
@@ -298,9 +322,10 @@ footer b { color: var(--morado); }
   };
 
   function vacio() {
-    return { empresa: "", sector: "", personas: "", responsable: "", fecha: hoy(), tareas: [nuevaTarea(), nuevaTarea(), nuevaTarea()],
+    return { id: idNuevo(), enviadoEn: "", correo: "", empresa: "", sector: "", personas: "", responsable: "", fecha: hoy(), tareas: [nuevaTarea(), nuevaTarea(), nuevaTarea()],
       prioridad: 0, senal: "", ruido: "", contexto: [], ctxOtro: "", validador: "", freno: "", autonomia: "", reunion: "", primerPaso: "" };
   }
+  function idNuevo() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function nuevaTarea() { return { nombre: "", rol: "", horas: "", valor: 3, ruido: 50 }; }
   function hoy() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 
@@ -338,7 +363,7 @@ footer b { color: var(--morado); }
   function tareasValidas() { return S.tareas.map(function (t, i) { return { t: t, i: i }; }).filter(function (o) { return o.t.nombre.trim() !== ""; }); }
 
   /* ---------- Campos simples ---------- */
-  var SIMPLES = ["empresa", "sector", "personas", "responsable", "fecha", "senal", "ruido", "ctxOtro", "validador", "freno", "reunion", "primerPaso"];
+  var SIMPLES = ["empresa", "sector", "personas", "responsable", "correo", "fecha", "senal", "ruido", "ctxOtro", "validador", "freno", "reunion", "primerPaso"];
   function pintarSimples() { SIMPLES.forEach(function (k) { $(k).value = S[k] || ""; }); }
   SIMPLES.forEach(function (k) { $(k).addEventListener("input", function (e) { S[k] = e.target.value; guardar(); }); });
 
@@ -454,7 +479,7 @@ footer b { color: var(--morado); }
   /* ---------- Acciones ---------- */
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 2600); }
   $("btnEjemplo").addEventListener("click", function () {
-    S = JSON.parse(JSON.stringify(EJEMPLO)); guardar(); todo(); toast("Cargamos el caso de ejemplo. Reemplázalo con tus datos.");
+    S = Object.assign(vacio(), JSON.parse(JSON.stringify(EJEMPLO))); guardar(); todo(); toast("Cargamos el caso de ejemplo. Reemplázalo con tus datos.");
   });
   $("btnLimpiar").addEventListener("click", function () { $("confirmLimpiar").hidden = false; });
   $("btnNoLimpiar").addEventListener("click", function () { $("confirmLimpiar").hidden = true; });
@@ -512,7 +537,44 @@ footer b { color: var(--morado); }
   $("btnPdf").addEventListener("click", function () { descargar($("btnPdf")); });
   $("btnPdfTop").addEventListener("click", function () { descargar($("btnPdfTop")); });
 
-  function todo() { pintarSimples(); pintarTareas(); pintarMapa(); pintarPrioridad(); pintarContexto(); pintarAutonomia(); }
+  /* ---------- Envío a Google Sheets ---------- */
+  function pintarEnvio() {
+    $("envio").hidden = !URL_ENVIO;
+    $("footNota").textContent = URL_ENVIO ? "Tus respuestas solo llegan a IKU si eliges «Enviar a IKU»." : "Tus respuestas se guardan solo en este navegador.";
+    var est = $("envioEstado");
+    if (S.enviadoEn) { est.className = "ok"; est.textContent = "Enviado a IKU (" + S.enviadoEn + "). Si cambias algo, puedes enviarlo de nuevo."; }
+    else { est.className = "muted"; est.textContent = ""; }
+  }
+  function paquete() {
+    var r = resumen(), p = S.tareas[S.prioridad] || {}, ctx = S.contexto.slice(); if (S.ctxOtro.trim()) ctx.push(S.ctxOtro.trim());
+    return {
+      id: S.id, empresa: S.empresa, sector: S.sector, personas: S.personas, responsable: S.responsable, correo: S.correo, fecha: S.fecha,
+      horasSemana: Math.round(r.horas * 10) / 10, horasMecanicasMes: Math.round(r.ruidoMes * 10) / 10, tareasQ2: r.q2,
+      prioritaria: p.nombre || "", senal: S.senal, ruido: S.ruido, contexto: ctx.join(" · "), validador: S.validador,
+      freno: S.freno, autonomia: S.autonomia, reunion: S.reunion, primerPaso: S.primerPaso,
+      tareas: r.lista.map(function (o) { var q = cuadrante(o.t); return { n: o.i + 1, nombre: o.t.nombre, rol: o.t.rol, horas: n(o.t.horas), valor: o.t.valor, ruido: o.t.ruido, cuadrante: q + " · " + CUAD[q].nombre }; })
+    };
+  }
+  function enviar() {
+    var est = $("envioEstado"), btn = $("btnEnviar");
+    function error(msg) { est.className = "err"; est.textContent = msg; }
+    if (!S.empresa.trim()) { error("Falta el nombre de la empresa (paso 1)."); $("empresa").focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.correo.trim())) { error("Falta un correo de contacto válido (paso 1)."); $("correo").focus(); return; }
+    if (!tareasValidas().length) { error("Escribe al menos una tarea en el paso 2."); return; }
+    if (!$("autoriza").checked) { error("Para enviar, marca la autorización de tratamiento de datos."); return; }
+    btn.disabled = true; btn.textContent = "Enviando…"; est.className = "muted"; est.textContent = "";
+    fetch(URL_ENVIO, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(paquete()) })
+      .then(function (res) { return res.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) throw new Error((d && d.error) || "sin respuesta");
+        S.enviadoEn = new Date().toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" }); guardar(); pintarEnvio(); toast("¡Listo! IKU recibió tu Task Map.");
+      })
+      .catch(function () { error("No pudimos enviarlo. Revisa tu conexión e inténtalo de nuevo, o descarga el PDF y envíalo por correo."); })
+      .then(function () { btn.disabled = false; btn.textContent = "Enviar a IKU"; });
+  }
+  $("btnEnviar").addEventListener("click", enviar);
+
+  function todo() { pintarSimples(); pintarTareas(); pintarMapa(); pintarPrioridad(); pintarContexto(); pintarAutonomia(); pintarEnvio(); }
   todo();
 })();
 </script>
