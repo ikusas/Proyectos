@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Map · Fábricas de Productividad</title>
+<meta name="description" content="Plantilla de Reingeniería Operativa: encuentra la tarea de tu empresa donde la IA sí paga.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&display=swap" rel="stylesheet">
+<!-- Librería para generar el PDF en el navegador (no envía datos a ningún servidor) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<style>
+/* Sistema visual IKU Innovation: morado = marca y acción; lima = logro; amarillo = alerta */
+:root {
+  --morado: #605699;
+  --petroleo: #3d5d6f;
+  --grafito: #615d59;
+  --gris-claro: #d9d8d6;
+  --turquesa: #00bdd4;
+  --lima: #b8d637;
+  --amarillo: #fece62;
+  --coral: #e8636f;
+  --fondo: #efedf6;
+  --superficie: #ffffff;
+  --fila-alterna: #f7f6fb;
+  --morado-suave: #e4e1f1;
+  --sobre-color: #1e3442;
+  --exito-texto: #4f6b00;
+  --alerta-texto: #7a5300;
+  --error-texto: #b8323f;
+  --radio-md: 16px;
+  --radio-lg: 28px;
+  --sombra: 0 1px 2px rgba(61,93,111,0.06), 0 6px 18px rgba(96,86,153,0.08);
+  --font: "Montserrat", "Segoe UI", Arial, system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font); font-size: 15px; line-height: 1.5; color: var(--petroleo); background: var(--fondo); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--morado); outline-offset: 2px; }
+
+/* Encabezado */
+.top { background: var(--morado); color: #fff; padding-block: 40px 48px; position: relative; overflow: hidden; }
+.top .wrap { position: relative; z-index: 1; }
+.circ { position: absolute; border-radius: 50%; }
+.c1 { width: 260px; height: 260px; background: var(--lima); right: -60px; top: -70px; }
+.c2 { width: 150px; height: 150px; background: var(--turquesa); right: 150px; top: 120px; }
+.c3 { width: 80px; height: 80px; background: var(--amarillo); right: 60px; top: 210px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 10px; }
+.top h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 800; line-height: 1.1; max-width: 640px; }
+.top .lead { font-size: 17px; max-width: 600px; margin: 14px 0 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 700; cursor: pointer; font-size: 15px; }
+.btn.primary { background: #fff; color: var(--morado); }
+.btn.ghost { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.7); }
+.btn.solid { background: var(--morado); color: #fff; }
+.btn.line { background: var(--superficie); color: var(--morado); border: 2px solid var(--morado-suave); }
+.btn.small { padding: 8px 16px; font-size: 14px; }
+.btn:disabled { opacity: .6; cursor: wait; }
+
+/* Pasos */
+main { padding-block: 32px 48px; display: flex; flex-direction: column; gap: 24px; }
+.step { background: var(--superficie); border-radius: var(--radio-lg); box-shadow: var(--sombra); padding: 28px; }
+.step-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+.n { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--morado); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.step h2 { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.hint { font-size: 14px; color: var(--grafito); margin: 4px 0 0; max-width: 68ch; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+label.f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; min-width: 0; }
+input[type=text], input[type=number], input[type=date], select, textarea {
+  border: 1px solid var(--gris-claro); border-radius: 8px; padding: 10px 12px; background: var(--superficie); width: 100%; font-weight: 400; font-size: 15px;
+}
+textarea { min-height: 96px; resize: vertical; }
+
+/* Filtro señal / ruido */
+.filtro { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.filtro div { border-radius: var(--radio-md); padding: 14px 16px; font-size: 14px; }
+.filtro .senal { background: var(--morado-suave); }
+.filtro .ruido { background: #fff3d6; color: var(--sobre-color); }
+.filtro b { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+
+/* Tareas */
+.tasks { display: flex; flex-direction: column; gap: 12px; }
+.task { display: grid; grid-template-columns: 36px 2.6fr 1.3fr 0.8fr 1.1fr 1.5fr 36px; gap: 10px; align-items: end; padding: 14px; border-radius: var(--radio-md); background: var(--fila-alterna); }
+.task .tn { width: 32px; height: 32px; border-radius: 50%; background: var(--petroleo); color: #fff; font-weight: 800; display: grid; place-items: center; align-self: center; }
+.range-wrap { display: flex; align-items: center; gap: 8px; }
+.range-wrap input { flex: 1; accent-color: var(--morado); }
+.range-wrap output { font-weight: 700; font-variant-numeric: tabular-nums; width: 56px; white-space: nowrap; text-align: right; font-size: 14px; }
+.del { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--gris-claro); background: var(--superficie); cursor: pointer; align-self: center; font-size: 18px; line-height: 1; color: var(--grafito); }
+.add-row { margin-top: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.muted { font-size: 13px; color: var(--grafito); }
+
+/* Matriz */
+.map { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.svg-box { width: 100%; max-width: 100%; }
+.svg-box svg { width: 100%; height: auto; display: block; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.kpi { background: var(--fila-alterna); border-radius: var(--radio-md); padding: 12px 14px; }
+.kpi .v { font-size: 26px; font-weight: 800; color: var(--morado); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.kpi .l { font-size: 12px; color: var(--grafito); }
+.qlist { display: flex; flex-direction: column; gap: 10px; }
+.qitem { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+.qitem .tn { width: 28px; height: 28px; border-radius: 50%; background: var(--petroleo); color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+.qitem p { margin: 0; font-size: 14px; }
+.chip { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; margin: 2px 0 4px; }
+.q1 { background: var(--morado-suave); color: var(--petroleo); }
+.q2 { background: var(--morado); color: #fff; }
+.q3 { background: #f0efed; color: var(--grafito); }
+.q4 { background: var(--amarillo); color: var(--sobre-color); }
+
+/* Tarea prioritaria */
+.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.checks label { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--gris-claro); border-radius: 999px; padding: 8px 14px; font-size: 14px; cursor: pointer; background: var(--superficie); }
+.checks input { accent-color: var(--morado); }
+.radios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.radios label { border: 2px solid var(--gris-claro); border-radius: var(--radio-md); padding: 12px 14px; font-size: 14px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+.radios label:has(input:checked) { border-color: var(--morado); background: var(--morado-suave); }
+.radios input { accent-color: var(--morado); margin-top: 3px; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.aviso { border-radius: var(--radio-md); padding: 12px 16px; font-size: 14px; background: #fff3d6; color: var(--alerta-texto); }
+
+/* Ruta */
+.ruta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ruta div { border-radius: var(--radio-md); padding: 14px 16px; background: var(--fila-alterna); font-size: 14px; }
+.ruta b { display: block; color: var(--morado); }
+
+.final { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+footer { text-align: center; font-size: 13px; color: var(--grafito); padding-block: 0 40px; }
+footer b { color: var(--morado); }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--petroleo); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
+.toast.on { opacity: 1; }
+
+@media (max-width: 860px) {
+  .task { grid-template-columns: 36px 1fr 36px; }
+  .task .tn { grid-row: 1; }
+  .task .f-tarea { grid-column: 2 / 3; grid-row: 1; }
+  .task .del { grid-column: 3; grid-row: 1; }
+  .task .f-rest { grid-column: 1 / -1; }
+  .map, .two, .filtro { grid-template-columns: 1fr; }
+  .radios, .ruta { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } .step { padding: 20px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Informe para PDF / impresión */
+.rep { width: 700px; font-family: var(--font); color: var(--petroleo); background: #fff; font-size: 12px; line-height: 1.45; }
+.rep .rh { background: var(--morado); color: #fff; padding: 22px 26px; border-radius: 14px; }
+.rep .rh h1 { font-size: 24px; font-weight: 800; }
+.rep .rh p { margin: 4px 0 0; }
+.rep h2 { font-size: 15px; font-weight: 800; color: var(--morado); margin: 20px 0 8px; }
+.rep table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.rep th { background: var(--morado-suave); text-align: left; padding: 7px 8px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.rep td { padding: 7px 8px; border-bottom: 1px solid var(--gris-claro); vertical-align: top; }
+.rep .num { text-align: right; font-variant-numeric: tabular-nums; }
+.rep .box { border: 1px solid var(--gris-claro); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; white-space: pre-wrap; }
+.rep .lab { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--grafito); margin-bottom: 3px; }
+.rep .cols { display: flex; gap: 10px; }
+.rep .cols > div { flex: 1; }
+.rep svg { width: 100%; height: auto; display: block; }
+.rep .foot { margin-top: 18px; font-size: 10px; color: var(--grafito); text-align: center; }
+.rep .avoid { page-break-inside: avoid; break-inside: avoid; }
+#printArea { display: none; }
+@media print {
+  body { background: #fff; }
+  .top, main, footer, .toast { display: none !important; }
+  #printArea { display: block; }
+  .rep { width: auto; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="circ c1"></span><span class="circ c2"></span><span class="circ c3"></span>
+  <div class="wrap">
+    <p class="eyebrow">Fábricas de Productividad · Cápsula de IA</p>
+    <h1>Task Map de tu empresa</h1>
+    <p class="lead">Encuentra la tarea donde la IA sí paga. Hazlo en 30 minutos con tu equipo. Lo que escribes se guarda solo en este navegador.</p>
+    <div class="actions">
+      <button type="button" id="btnEjemplo" class="btn ghost">Ver ejemplo</button>
+      <button type="button" id="btnPdfTop" class="btn primary">Descargar PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="step">
+    <div class="step-head"><span class="n">1</span><div><h2>Tu empresa</h2><p class="hint">Estos datos aparecen en el encabezado del PDF.</p></div></div>
+    <div class="grid">
+      <label class="f">Empresa<input type="text" id="empresa" placeholder="Nombre de la empresa"></label>
+      <label class="f">Sector<input type="text" id="sector" placeholder="Ej.: alimentos, metalmecánica"></label>
+      <label class="f">Número de personas<input type="number" id="personas" min="1" placeholder="Ej.: 15"></label>
+      <label class="f">Responsable del ejercicio<input type="text" id="responsable" placeholder="Nombre y cargo"></label>
+      <label class="f">Fecha<input type="date" id="fecha"></label>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="n">2</span><div><h2>Las tareas que más horas le roban a tu equipo</h2><p class="hint">Escribe entre 3 y 6 tareas. Para cada una, estima cuántas horas toma por semana, qué tan estratégica es y qué parte es trabajo mecánico (ruido).</p></div></div>
+    <div class="filtro">
+      <div class="senal"><b>Señal · lo hace la persona</b>¿Requiere empatía, juicio crítico o relación humana?</div>
+      <div class="ruido"><b>Ruido · candidato para la IA</b>¿Es repetitivo, estructurado y con datos que ya existen?</div>
+    </div>
+    <div class="tasks" id="tasks"></div>
+    <div class="add-row">
+      <button type="button" class="btn line small" id="btnAdd">+ Agregar tarea</button>
+      <span class="muted" id="taskCount"></span>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="n">3</span><div><h2>Tu Task Map</h2><p class="hint">Se dibuja solo con lo que escribiste. Alto tiempo = 8 horas o más por semana. Alto valor = medio, alto o crítico.</p></div></div>
+    <div class="map">
+      <div class="svg-box" id="svgBox"></div>
+      <div>
+        <div class="kpis">
+          <div class="kpi"><div class="v" id="kHoras">0</div><div class="l">horas por semana en estas tareas</div></div>
+          <div class="kpi"><div class="v" id="kRuido">0</div><div class="l">horas mecánicas al mes</div></div>
+          <div class="kpi"><div class="v" id="kQ2">0</div><div class="l">tareas en el cuadrante 2</div></div>
+        </div>
+        <div class="qlist" id="qlist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="n">4</span><div><h2>Diseña tu tarea prioritaria</h2><p class="hint">Elige una sola tarea, idealmente del cuadrante 2. Aquí defines qué hace la IA, qué hace la persona y cómo se blinda.</p></div></div>
+    <div class="stack">
+      <label class="f">Tarea prioritaria<select id="prioridad"></select></label>
+      <div class="two">
+        <label class="f">Señal: lo que sigue haciendo la persona<textarea id="senal" placeholder="Ej.: entender la necesidad del cliente, definir precio y margen, llamar al decisor"></textarea></label>
+        <label class="f">Ruido: lo que prepara la IA<textarea id="ruido" placeholder="Ej.: buscar cotizaciones viejas, copiar especificaciones, formatear la tabla"></textarea></label>
+      </div>
+      <div class="f" role="group" aria-labelledby="ctxLab"><span id="ctxLab" style="font-size:13px;font-weight:700">Contexto que necesita la IA para hacerlo bien</span>
+        <div class="checks" id="contexto"></div>
+        <input type="text" id="ctxOtro" placeholder="Otro documento de contexto (opcional)">
+      </div>
+      <div class="two">
+        <label class="f">Persona que valida antes de que salga<input type="text" id="validador" placeholder="Ej.: gerente comercial"></label>
+        <label class="f">Freno de mano: cuándo la IA debe escalar<input type="text" id="freno" placeholder="Ej.: montos mayores a $ 50.000.000 o cláusulas atípicas"></label>
+      </div>
+      <div class="f" role="radiogroup" aria-labelledby="autLab"><span id="autLab" style="font-size:13px;font-weight:700">Nivel de autonomía con el que empezarías</span>
+        <div class="radios">
+          <label><input type="radio" name="autonomia" value="Cero autonomía"><span><b>Cero autonomía</b><br>100 % manual.</span></label>
+          <label><input type="radio" name="autonomia" value="Humano en el bucle"><span><b>Humano en el bucle</b><br>La IA hace el borrador y una persona aprueba.</span></label>
+          <label><input type="radio" name="autonomia" value="100 % autónoma"><span><b>100 % autónoma</b><br>Sin revisión humana.</span></label>
+        </div>
+      </div>
+      <p class="aviso" id="avisoAut" hidden>Ojo: la autonomía total se gana después de cientos de ciclos supervisados. Para empezar, recomendamos humano en el bucle.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="n">5</span><div><h2>Tu compromiso</h2><p class="hint">Agenda 30 minutos con tu equipo y define el primer paso.</p></div></div>
+    <div class="stack">
+      <div class="two">
+        <label class="f">Fecha de la reunión con el equipo<input type="date" id="reunion"></label>
+        <label class="f">Primer paso concreto<input type="text" id="primerPaso" placeholder="Ej.: reunir las 10 últimas cotizaciones ganadas"></label>
+      </div>
+      <div class="ruta">
+        <div><b>Días 1–10 · Auditar</b>Mapear tareas, eliminar lo innecesario y ordenar la casa.</div>
+        <div><b>Días 11–20 · Documentar</b>Tres documentos de contexto: voz de marca, cliente ideal y criterios de entrega.</div>
+        <div><b>Días 21–30 · Probar</b>Una herramienta oficial, con revisión humana, en tu cuello de botella.</div>
+      </div>
+      <div class="final">
+        <button type="button" class="btn line small" id="btnLimpiar">Borrar todo</button>
+        <button type="button" class="btn solid" id="btnPdf">Descargar PDF</button>
+      </div>
+      <p class="aviso" id="confirmLimpiar" hidden>¿Seguro? Se borra todo lo que escribiste en este navegador. <button type="button" class="btn line small" id="btnSiLimpiar">Sí, borrar</button> <button type="button" class="btn line small" id="btnNoLimpiar">Cancelar</button></p>
+    </div>
+  </section>
+
+</main>
+
+<footer><b>IKU Innovation</b> · iku.com.co · Tus respuestas no se envían a ningún servidor.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "iku-taskmap-v1";
+  var MAX = 6;
+  var VALORES = ["Muy bajo", "Bajo", "Medio", "Alto", "Crítico"];
+  var CONTEXTOS = ["Portafolio y fichas técnicas", "Precios y márgenes mínimos", "Voz de marca", "Perfil de cliente ideal", "Historial de casos", "Criterios de calidad"];
+  var CUAD = {
+    1: { nombre: "Proteger", cls: "q1", rec: "Es criterio humano puro. La IA, como mucho, ayuda a preparar." },
+    2: { nombre: "El tesoro de la IA", cls: "q2", rec: "Prioridad: separa señal y ruido, arma el contexto y deja que la IA haga el borrador con revisión humana." },
+    3: { nombre: "Dejar quieto", cls: "q3", rec: "No vale la pena invertir aquí. Simplifica o déjala como está." },
+    4: { nombre: "Automatizar o eliminar", cls: "q4", rec: "No necesita IA generativa: automatiza con reglas simples o elimina el trámite." }
+  };
+
+  function vacio() {
+    return { empresa: "", sector: "", personas: "", responsable: "", fecha: hoy(), tareas: [nuevaTarea(), nuevaTarea(), nuevaTarea()],
+      prioridad: 0, senal: "", ruido: "", contexto: [], ctxOtro: "", validador: "", freno: "", autonomia: "", reunion: "", primerPaso: "" };
+  }
+  function nuevaTarea() { return { nombre: "", rol: "", horas: "", valor: 3, ruido: 50 }; }
+  function hoy() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+  var EJEMPLO = {
+    empresa: "Empresa ejemplo S.A.S.", sector: "Servicios profesionales y distribución técnica", personas: "15", responsable: "Gerente comercial", fecha: hoy(),
+    tareas: [
+      { nombre: "Armar propuestas y cotizaciones técnicas", rol: "Gerente comercial", horas: "12", valor: 5, ruido: 80 },
+      { nombre: "Transcribir datos de facturas al sistema", rol: "Auxiliar contable", horas: "10", valor: 1, ruido: 100 },
+      { nombre: "Responder dudas recurrentes de clientes", rol: "Ejecutivos de cuenta", horas: "8", valor: 3, ruido: 70 },
+      { nombre: "Definir estrategia de precios con clientes clave", rol: "Gerente general", horas: "3", valor: 5, ruido: 10 },
+      { nombre: "Consolidar el reporte semanal de ventas", rol: "Ejecutivo de cuenta", horas: "4", valor: 2, ruido: 90 }
+    ],
+    prioridad: 0,
+    senal: "Entender la necesidad del cliente\nDefinir la estrategia de precio y el margen\nLlamar al decisor para generar confianza",
+    ruido: "Buscar PDFs de cotizaciones viejas\nCopiar especificaciones técnicas del catálogo\nFormatear la tabla y redactar los párrafos de presentación",
+    contexto: ["Portafolio y fichas técnicas", "Precios y márgenes mínimos", "Voz de marca"], ctxOtro: "",
+    validador: "Gerente comercial", freno: "Cotizaciones de más de $ 50.000.000 o con cláusulas atípicas de garantía: escalar al comité de gerencia",
+    autonomia: "Humano en el bucle", reunion: "", primerPaso: "Reunir las 10 últimas cotizaciones ganadas y el listado de precios vigente"
+  };
+
+  var S = cargar();
+
+  function cargar() {
+    try { var raw = localStorage.getItem(KEY); if (raw) { var d = JSON.parse(raw); if (d && Array.isArray(d.tareas)) return Object.assign(vacio(), d); } } catch (e) {}
+    return vacio();
+  }
+  var tGuardar;
+  function guardar() { clearTimeout(tGuardar); tGuardar = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function n(v) { var x = parseFloat(String(v).replace(",", ".")); return isFinite(x) && x > 0 ? x : 0; }
+  function fmt(x) { return x.toLocaleString("es-CO", { maximumFractionDigits: 1 }); }
+  function cuadrante(t) { var altoT = n(t.horas) >= 8, altoV = Number(t.valor) >= 3; return altoV ? (altoT ? 2 : 1) : (altoT ? 4 : 3); }
+  function tareasValidas() { return S.tareas.map(function (t, i) { return { t: t, i: i }; }).filter(function (o) { return o.t.nombre.trim() !== ""; }); }
+
+  /* ---------- Campos simples ---------- */
+  var SIMPLES = ["empresa", "sector", "personas", "responsable", "fecha", "senal", "ruido", "ctxOtro", "validador", "freno", "reunion", "primerPaso"];
+  function pintarSimples() { SIMPLES.forEach(function (k) { $(k).value = S[k] || ""; }); }
+  SIMPLES.forEach(function (k) { $(k).addEventListener("input", function (e) { S[k] = e.target.value; guardar(); }); });
+
+  /* ---------- Tareas ---------- */
+  function pintarTareas() {
+    var html = S.tareas.map(function (t, i) {
+      var opts = VALORES.map(function (v, j) { return '<option value="' + (j + 1) + '"' + (Number(t.valor) === j + 1 ? " selected" : "") + ">" + (j + 1) + " · " + v + "</option>"; }).join("");
+      return '<div class="task" data-i="' + i + '">' +
+        '<span class="tn">' + (i + 1) + "</span>" +
+        '<label class="f f-tarea">Tarea<input type="text" id="t-nombre-' + i + '" data-k="nombre" value="' + esc(t.nombre) + '" placeholder="Ej.: armar cotizaciones"></label>' +
+        '<label class="f f-rest">Quién la hace<input type="text" id="t-rol-' + i + '" data-k="rol" value="' + esc(t.rol) + '" placeholder="Rol"></label>' +
+        '<label class="f f-rest">Horas/semana<input type="number" id="t-horas-' + i + '" data-k="horas" min="0" step="0.5" value="' + esc(t.horas) + '" placeholder="0"></label>' +
+        '<label class="f f-rest">Valor estratégico<select id="t-valor-' + i + '" data-k="valor">' + opts + "</select></label>" +
+        '<label class="f f-rest">% de ruido (mecánico)<span class="range-wrap"><input type="range" id="t-ruido-' + i + '" data-k="ruido" min="0" max="100" step="10" value="' + Number(t.ruido) + '"><output>' + Number(t.ruido) + " %</output></span></label>" +
+        '<button type="button" class="del" aria-label="Quitar tarea ' + (i + 1) + '" data-del="' + i + '"' + (S.tareas.length <= 1 ? " disabled" : "") + ">×</button>" +
+        "</div>";
+    }).join("");
+    $("tasks").innerHTML = html;
+    $("btnAdd").disabled = S.tareas.length >= MAX;
+    $("taskCount").textContent = S.tareas.length >= MAX ? "Máximo " + MAX + " tareas: concéntrate en las que más pesan." : "";
+  }
+  $("tasks").addEventListener("input", function (e) {
+    var el = e.target, row = el.closest(".task"); if (!row || !el.dataset.k) return;
+    var i = Number(row.dataset.i), k = el.dataset.k;
+    S.tareas[i][k] = (k === "valor" || k === "ruido") ? Number(el.value) : el.value;
+    if (k === "ruido") el.nextElementSibling.textContent = el.value + " %";
+    guardar(); pintarMapa(); pintarPrioridad();
+  });
+  $("tasks").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-del]"); if (!b) return;
+    var i = Number(b.dataset.del); S.tareas.splice(i, 1);
+    if (S.prioridad >= S.tareas.length) S.prioridad = 0;
+    guardar(); todo();
+  });
+  $("btnAdd").addEventListener("click", function () {
+    if (S.tareas.length >= MAX) return;
+    S.tareas.push(nuevaTarea()); guardar(); todo();
+    var el = $("t-nombre-" + (S.tareas.length - 1)); if (el) el.focus();
+  });
+
+  /* ---------- Mapa ---------- */
+  function svgMapa(lista, w, h) {
+    var m = { l: 56, r: 16, t: 16, b: 44 }, W = w - m.l - m.r, H = h - m.t - m.b, XMAX = 20;
+    function x(v) { return m.l + Math.min(v, XMAX) / XMAX * W; }
+    function y(v) { return m.t + (6.2 - v) / 5.9 * H; }
+    var x8 = x(8), y25 = y(2.5);
+    var s = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Matriz de tareas: tiempo por semana contra valor estratégico" xmlns="http://www.w3.org/2000/svg" font-family="Montserrat, Segoe UI, Arial, sans-serif">';
+    s += '<rect x="' + m.l + '" y="' + m.t + '" width="' + (x8 - m.l) + '" height="' + (y25 - m.t) + '" fill="#e4e1f1"/>';
+    s += '<rect x="' + x8 + '" y="' + m.t + '" width="' + (m.l + W - x8) + '" height="' + (y25 - m.t) + '" fill="#605699" fill-opacity="0.9"/>';
+    s += '<rect x="' + m.l + '" y="' + y25 + '" width="' + (x8 - m.l) + '" height="' + (m.t + H - y25) + '" fill="#f7f6fb"/>';
+    s += '<rect x="' + x8 + '" y="' + y25 + '" width="' + (m.l + W - x8) + '" height="' + (m.t + H - y25) + '" fill="#fece62" fill-opacity="0.75"/>';
+    s += '<text x="' + (m.l + 10) + '" y="' + (m.t + 22) + '" font-size="13" font-weight="700" fill="#3d5d6f">1 · Proteger</text>';
+    s += '<text x="' + (x8 + 10) + '" y="' + (m.t + 22) + '" font-size="13" font-weight="700" fill="#ffffff">2 · El tesoro de la IA</text>';
+    s += '<text x="' + (m.l + 10) + '" y="' + (m.t + H - 10) + '" font-size="13" font-weight="700" fill="#615d59">3 · Dejar quieto</text>';
+    s += '<text x="' + (x8 + 10) + '" y="' + (m.t + H - 10) + '" font-size="13" font-weight="700" fill="#1e3442">4 · Automatizar o eliminar</text>';
+    [0, 4, 8, 12, 16, 20].forEach(function (v) { s += '<text x="' + x(v) + '" y="' + (m.t + H + 18) + '" font-size="11" text-anchor="middle" fill="#615d59">' + (v === 20 ? "20+" : v) + "</text>"; });
+    [1, 2, 3, 4, 5].forEach(function (v) { s += '<text x="' + (m.l - 8) + '" y="' + (y(v) + 4) + '" font-size="11" text-anchor="end" fill="#615d59">' + v + "</text>"; });
+    s += '<text x="' + (m.l + W / 2) + '" y="' + (h - 6) + '" font-size="12" font-weight="700" text-anchor="middle" fill="#605699">Horas por semana →</text>';
+    s += '<text transform="translate(14 ' + (m.t + H / 2) + ') rotate(-90)" font-size="12" font-weight="700" text-anchor="middle" fill="#605699">Valor estratégico →</text>';
+    // puntos: separa los que coinciden
+    var usados = {};
+    lista.forEach(function (o) {
+      var px = x(n(o.t.horas)), py = y(Number(o.t.valor)), key = Math.round(px / 20) + "-" + Math.round(py / 20);
+      var k = usados[key] = (usados[key] || 0) + 1; px += (k - 1) * 22;
+      s += '<circle cx="' + px + '" cy="' + py + '" r="13" fill="#3d5d6f" stroke="#ffffff" stroke-width="2"/>';
+      s += '<text x="' + px + '" y="' + (py + 4.5) + '" font-size="12" font-weight="800" text-anchor="middle" fill="#ffffff">' + (o.i + 1) + "</text>";
+    });
+    return s + "</svg>";
+  }
+  function resumen() {
+    var lista = tareasValidas(), horas = 0, ruidoMes = 0, q2 = 0;
+    lista.forEach(function (o) { var hh = n(o.t.horas); horas += hh; ruidoMes += hh * o.t.ruido / 100 * 4.33; if (cuadrante(o.t) === 2) q2++; });
+    return { lista: lista, horas: horas, ruidoMes: ruidoMes, q2: q2 };
+  }
+  function pintarMapa() {
+    var r = resumen();
+    $("svgBox").innerHTML = svgMapa(r.lista, 560, 420);
+    $("kHoras").textContent = fmt(r.horas);
+    $("kRuido").textContent = fmt(r.ruidoMes);
+    $("kQ2").textContent = r.q2;
+    $("qlist").innerHTML = r.lista.length ? r.lista.map(function (o) {
+      var q = CUAD[cuadrante(o.t)];
+      return '<div class="qitem"><span class="tn">' + (o.i + 1) + '</span><p><b>' + esc(o.t.nombre) + '</b><br><span class="chip ' + q.cls + '">Cuadrante ' + cuadrante(o.t) + " · " + q.nombre + "</span><br>" + q.rec + "</p></div>";
+    }).join("") : '<p class="muted">Escribe al menos una tarea en el paso 2 para ver tu mapa.</p>';
+  }
+
+  /* ---------- Tarea prioritaria ---------- */
+  function pintarPrioridad() {
+    var lista = tareasValidas(), sel = $("prioridad");
+    if (!lista.length) { sel.innerHTML = '<option value="">Primero escribe tus tareas en el paso 2</option>'; return; }
+    if (!lista.some(function (o) { return o.i === S.prioridad; })) S.prioridad = lista[0].i;
+    sel.innerHTML = lista.map(function (o) {
+      return '<option value="' + o.i + '"' + (o.i === S.prioridad ? " selected" : "") + ">" + (o.i + 1) + ". " + esc(o.t.nombre) + " · Cuadrante " + cuadrante(o.t) + "</option>";
+    }).join("");
+  }
+  $("prioridad").addEventListener("change", function (e) { S.prioridad = Number(e.target.value); guardar(); });
+  function pintarContexto() {
+    $("contexto").innerHTML = CONTEXTOS.map(function (c, i) {
+      return '<label><input type="checkbox" id="ctx-' + i + '" value="' + esc(c) + '"' + (S.contexto.indexOf(c) >= 0 ? " checked" : "") + "> " + esc(c) + "</label>";
+    }).join("");
+  }
+  $("contexto").addEventListener("change", function () {
+    S.contexto = Array.prototype.slice.call($("contexto").querySelectorAll("input:checked")).map(function (x) { return x.value; }); guardar();
+  });
+  function pintarAutonomia() {
+    document.querySelectorAll('input[name="autonomia"]').forEach(function (r) { r.checked = r.value === S.autonomia; });
+    $("avisoAut").hidden = S.autonomia !== "100 % autónoma";
+  }
+  document.querySelectorAll('input[name="autonomia"]').forEach(function (r) {
+    r.addEventListener("change", function () { S.autonomia = r.value; guardar(); pintarAutonomia(); });
+  });
+
+  /* ---------- Acciones ---------- */
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 2600); }
+  $("btnEjemplo").addEventListener("click", function () {
+    S = JSON.parse(JSON.stringify(EJEMPLO)); guardar(); todo(); toast("Cargamos el caso de ejemplo. Reemplázalo con tus datos.");
+  });
+  $("btnLimpiar").addEventListener("click", function () { $("confirmLimpiar").hidden = false; });
+  $("btnNoLimpiar").addEventListener("click", function () { $("confirmLimpiar").hidden = true; });
+  $("btnSiLimpiar").addEventListener("click", function () { S = vacio(); guardar(); todo(); $("confirmLimpiar").hidden = true; toast("Listo: la plantilla quedó en blanco."); });
+
+  function informe() {
+    var r = resumen(), p = S.tareas[S.prioridad], ctx = S.contexto.slice(); if (S.ctxOtro.trim()) ctx.push(S.ctxOtro.trim());
+    var filas = r.lista.map(function (o) {
+      var q = cuadrante(o.t);
+      return "<tr><td>" + (o.i + 1) + "</td><td>" + esc(o.t.nombre) + "</td><td>" + esc(o.t.rol) + '</td><td class="num">' + fmt(n(o.t.horas)) + "</td><td>" + VALORES[o.t.valor - 1] + '</td><td class="num">' + o.t.ruido + " %</td><td>" + q + " · " + CUAD[q].nombre + "</td></tr>";
+    }).join("");
+    function caja(lab, val) { return '<div class="box avoid"><div class="lab">' + lab + "</div>" + (val && String(val).trim() ? esc(val) : "—") + "</div>"; }
+    return '<div class="rep">' +
+      '<div class="rh"><p style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin:0 0 6px">Fábricas de Productividad · Task Map</p>' +
+      "<h1>" + esc(S.empresa || "Mi empresa") + "</h1>" +
+      "<p>" + [S.sector, S.personas ? S.personas + " personas" : "", S.responsable, S.fecha].filter(Boolean).map(esc).join(" · ") + "</p></div>" +
+      '<h2>Resumen</h2><div class="cols avoid">' +
+      '<div class="box"><div class="lab">Horas por semana</div><b style="font-size:20px;color:#605699">' + fmt(r.horas) + "</b></div>" +
+      '<div class="box"><div class="lab">Horas mecánicas al mes</div><b style="font-size:20px;color:#605699">' + fmt(r.ruidoMes) + "</b></div>" +
+      '<div class="box"><div class="lab">Tareas en cuadrante 2</div><b style="font-size:20px;color:#605699">' + r.q2 + "</b></div></div>" +
+      '<h2>Tareas</h2><table class="avoid"><tr><th>#</th><th>Tarea</th><th>Quién</th><th class="num">h/sem</th><th>Valor</th><th class="num">Ruido</th><th>Cuadrante</th></tr>' + (filas || '<tr><td colspan="7">Sin tareas</td></tr>') + "</table>" +
+      '<h2>Task Map</h2><div class="avoid" style="width:520px;margin:0 auto">' + svgMapa(r.lista, 520, 380) + "</div>" +
+      '<h2 style="page-break-before:always">Tarea prioritaria: ' + esc(p && p.nombre ? p.nombre : "—") + "</h2>" +
+      '<div class="cols">' + '<div>' + caja("Señal · lo hace la persona", S.senal) + "</div><div>" + caja("Ruido · lo prepara la IA", S.ruido) + "</div></div>" +
+      caja("Contexto que necesita la IA", ctx.join(" · ")) +
+      '<div class="cols"><div>' + caja("Persona que valida", S.validador) + "</div><div>" + caja("Nivel de autonomía", S.autonomia) + "</div></div>" +
+      caja("Freno de mano", S.freno) +
+      "<h2>Compromiso</h2>" +
+      '<div class="cols"><div>' + caja("Reunión con el equipo", S.reunion) + "</div><div>" + caja("Primer paso", S.primerPaso) + "</div></div>" +
+      caja("Ruta de 30 días", "Días 1–10: auditar tareas y ordenar la casa.\nDías 11–20: redactar 3 documentos de contexto (voz de marca, cliente ideal, criterios de entrega).\nDías 21–30: probar una herramienta oficial, con revisión humana, en el cuello de botella.") +
+      '<p class="foot">IKU Innovation · iku.com.co · Cápsula de IA para mipymes · Fábricas de Productividad</p></div>';
+  }
+  function nombreArchivo() {
+    var emp = (S.empresa || "Mi empresa").replace(/[\\/:*?"<>|_]+/g, " ").trim();
+    return emp + "_Task Map_" + (S.fecha || hoy()) + ".pdf";
+  }
+  function descargar(btn) {
+    if (!tareasValidas().length) { toast("Escribe al menos una tarea antes de descargar el PDF."); return; }
+    if (typeof window.html2pdf !== "function") { imprimir(); return; }
+    var orig = btn.textContent; btn.disabled = true; btn.textContent = "Generando PDF…";
+    var cont = document.createElement("div"); cont.innerHTML = informe();
+    window.html2pdf().set({
+      margin: [10, 10, 12, 10], filename: nombreArchivo(),
+      image: { type: "jpeg", quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0 },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css", "legacy"], avoid: ".avoid" }
+    }).from(cont.firstChild).save().then(function () { toast("PDF descargado."); })
+      .catch(function () { imprimir(); })
+      .then(function () { btn.disabled = false; btn.textContent = orig; });
+  }
+  function imprimir() {
+    $("printArea").innerHTML = informe();
+    toast("En la ventana de impresión, elige «Guardar como PDF».");
+    setTimeout(function () { window.print(); }, 300);
+  }
+  $("btnPdf").addEventListener("click", function () { descargar($("btnPdf")); });
+  $("btnPdfTop").addEventListener("click", function () { descargar($("btnPdfTop")); });
+
+  function todo() { pintarSimples(); pintarTareas(); pintarMapa(); pintarPrioridad(); pintarContexto(); pintarAutonomia(); }
+  todo();
+})();
+</script>
+</body>
+</html>
