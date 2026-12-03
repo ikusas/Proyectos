@@ -271,7 +271,7 @@ footer a { color: var(--morado); font-weight: 700; text-decoration: none; }
           <h3>Envía tu Task Map a IKU para recibir feedback (opcional)</h3>
           <p class="hint">Un consultor de IKU revisa tu mapa y te escribe con comentarios para el siguiente paso.</p>
         </div>
-        <label class="autoriza"><input type="checkbox" id="autoriza"> <span>Autorizo a IKU S.A.S BIC a tratar los datos de este formulario para revisar mi Task Map y enviarme retroalimentación, según la Ley 1581 de 2012. <a href="[URL de la política de tratamiento de datos]" target="_blank" rel="noopener">Política de tratamiento de datos</a>.</span></label>
+        <label class="autoriza"><input type="checkbox" id="autoriza"> <span>Autorizo a IKU S.A.S BIC a tratar los datos de este formulario para revisar mi Task Map y enviarme retroalimentación, según la Ley 1581 de 2012.<span id="politicaWrap" hidden> <a id="politicaLink" href="#" target="_blank" rel="noopener">Política de tratamiento de datos</a>.</span></span></label>
         <div class="envio-row">
           <button type="button" class="btn solid" id="btnEnviar">Enviar a IKU</button>
           <span class="muted" id="envioEstado" role="status" aria-live="polite"></span>
@@ -292,7 +292,11 @@ footer a { color: var(--morado); font-weight: 700; text-decoration: none; }
   "use strict";
   /* CONFIGURACIÓN: pega aquí la URL de la aplicación web de Google Apps Script
      (termina en /exec). Si queda vacía, el botón «Enviar a IKU» no aparece. */
-  var URL_ENVIO = "";
+  var URL_ENVIO = "https://script.google.com/macros/s/AKfycbz8RbR0hXymkSkK8ORAX_ve5y7HgUFrU-Jtfehw8mZFWi4Ao10iGhfYwJmI13omL3aU/exec";
+
+  /* CONFIGURACIÓN: pega aquí el link de la política de tratamiento de datos de IKU.
+     Mientras quede vacío, la autorización se muestra sin el enlace. */
+  var URL_POLITICA = "";
 
   var KEY = "iku-taskmap-v1";
   var MAX = 6;
@@ -505,6 +509,7 @@ footer a { color: var(--morado); font-weight: 700; text-decoration: none; }
   /* ---------- Envío a Google Sheets ---------- */
   function pintarEnvio() {
     $("envio").hidden = !URL_ENVIO;
+    if (URL_POLITICA) { $("politicaLink").href = URL_POLITICA; $("politicaWrap").hidden = false; }
     $("footNota").textContent = URL_ENVIO ? "Tus respuestas solo llegan a IKU si eliges «Enviar a IKU»." : "Tus respuestas se guardan solo en este navegador.";
     var est = $("envioEstado");
     if (S.enviadoEn) { est.className = "ok"; est.textContent = "Enviado a IKU (" + S.enviadoEn + "). Si cambias algo, puedes enviarlo de nuevo."; }
