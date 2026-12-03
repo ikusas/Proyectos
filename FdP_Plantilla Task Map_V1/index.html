@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Task Map · Fábricas de Productividad</title>
+<title>Task Map · IA para mipymes</title>
 <meta name="description" content="Plantilla de Reingeniería Operativa: encuentra la tarea de tu empresa donde la IA sí paga.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,12 +70,18 @@ main { padding-block: 32px 48px; display: flex; flex-direction: column; gap: 24p
 .step h2 { font-size: 22px; font-weight: 700; line-height: 1.25; }
 .hint { font-size: 14px; color: var(--grafito); margin: 4px 0 0; max-width: 68ch; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; }
 label.f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; min-width: 0; }
 input[type=text], input[type=email], input[type=number], input[type=date], select, textarea {
   border: 1px solid var(--gris-claro); border-radius: 8px; padding: 10px 12px; background: var(--superficie); width: 100%; font-weight: 400; font-size: 15px;
 }
 textarea { min-height: 96px; resize: vertical; }
+input[type=date] { display: block; min-width: 0; max-width: 100%; min-height: 44px; }
+/* iPhone/iPad: el campo de fecha nativo ignora el ancho y se sale del margen */
+@supports (-webkit-touch-callout: none) {
+  input[type=date] { -webkit-appearance: none; appearance: none; text-align: left; }
+  input[type=date]::-webkit-date-and-time-value { text-align: left; }
+}
 
 /* Filtro señal / ruido */
 .filtro { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
@@ -114,15 +120,8 @@ textarea { min-height: 96px; resize: vertical; }
 .q4 { background: var(--amarillo); color: var(--sobre-color); }
 
 /* Tarea prioritaria */
-.checks { display: flex; flex-wrap: wrap; gap: 8px; }
-.checks label { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--gris-claro); border-radius: 999px; padding: 8px 14px; font-size: 14px; cursor: pointer; background: var(--superficie); }
-.checks input { accent-color: var(--morado); }
-.radios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.radios label { border: 2px solid var(--gris-claro); border-radius: var(--radio-md); padding: 12px 14px; font-size: 14px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
-.radios label:has(input:checked) { border-color: var(--morado); background: var(--morado-suave); }
-.radios input { accent-color: var(--morado); margin-top: 3px; }
 .stack { display: flex; flex-direction: column; gap: 16px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .aviso { border-radius: var(--radio-md); padding: 12px 16px; font-size: 14px; background: #fff3d6; color: var(--alerta-texto); }
 
 /* Ruta */
@@ -140,7 +139,7 @@ textarea { min-height: 96px; resize: vertical; }
 .ok { color: var(--exito-texto); font-weight: 700; }
 .err { color: var(--error-texto); font-weight: 700; }
 footer { text-align: center; font-size: 13px; color: var(--grafito); padding-block: 0 40px; }
-footer b { color: var(--morado); }
+footer a { color: var(--morado); font-weight: 700; text-decoration: none; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--petroleo); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
 .toast.on { opacity: 1; }
 
@@ -150,8 +149,8 @@ footer b { color: var(--morado); }
   .task .f-tarea { grid-column: 2 / 3; grid-row: 1; }
   .task .del { grid-column: 3; grid-row: 1; }
   .task .f-rest { grid-column: 1 / -1; }
-  .map, .two, .filtro { grid-template-columns: 1fr; }
-  .radios, .ruta { grid-template-columns: 1fr; }
+  .map, .two, .filtro { grid-template-columns: minmax(0, 1fr); }
+  .ruta { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } .step { padding: 20px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -187,7 +186,7 @@ footer b { color: var(--morado); }
 <header class="top">
   <span class="circ c1"></span><span class="circ c2"></span><span class="circ c3"></span>
   <div class="wrap">
-    <p class="eyebrow">Fábricas de Productividad · Cápsula de IA</p>
+    <p class="eyebrow">Cápsula de IA para mipymes</p>
     <h1>Task Map de tu empresa</h1>
     <p class="lead">Encuentra la tarea donde la IA sí paga. Hazlo en 30 minutos con tu equipo. Lo que escribes se guarda solo en este navegador.</p>
     <div class="actions">
@@ -240,37 +239,22 @@ footer b { color: var(--morado); }
   </section>
 
   <section class="step">
-    <div class="step-head"><span class="n">4</span><div><h2>Diseña tu tarea prioritaria</h2><p class="hint">Elige una sola tarea, idealmente del cuadrante 2. Aquí defines qué hace la IA, qué hace la persona y cómo se blinda.</p></div></div>
+    <div class="step-head"><span class="n">4</span><div><h2>Diseña tu tarea prioritaria</h2><p class="hint">Elige una sola tarea, idealmente del cuadrante 2. Define qué sigue haciendo la persona, qué podría preparar la IA y qué te frena hoy.</p></div></div>
     <div class="stack">
       <label class="f">Tarea prioritaria<select id="prioridad"></select></label>
       <div class="two">
         <label class="f">Señal: lo que sigue haciendo la persona<textarea id="senal" placeholder="Ej.: entender la necesidad del cliente, definir precio y margen, llamar al decisor"></textarea></label>
         <label class="f">Ruido: lo que prepara la IA<textarea id="ruido" placeholder="Ej.: buscar cotizaciones viejas, copiar especificaciones, formatear la tabla"></textarea></label>
       </div>
-      <div class="f" role="group" aria-labelledby="ctxLab"><span id="ctxLab" style="font-size:13px;font-weight:700">Contexto que necesita la IA para hacerlo bien</span>
-        <div class="checks" id="contexto"></div>
-        <input type="text" id="ctxOtro" placeholder="Otro documento de contexto (opcional)">
-      </div>
-      <div class="two">
-        <label class="f">Persona que valida antes de que salga<input type="text" id="validador" placeholder="Ej.: gerente comercial"></label>
-        <label class="f">Freno de mano: cuándo la IA debe escalar<input type="text" id="freno" placeholder="Ej.: montos mayores a $ 50.000.000 o cláusulas atípicas"></label>
-      </div>
-      <div class="f" role="radiogroup" aria-labelledby="autLab"><span id="autLab" style="font-size:13px;font-weight:700">Nivel de autonomía con el que empezarías</span>
-        <div class="radios">
-          <label><input type="radio" name="autonomia" value="Cero autonomía"><span><b>Cero autonomía</b><br>100 % manual.</span></label>
-          <label><input type="radio" name="autonomia" value="Humano en el bucle"><span><b>Humano en el bucle</b><br>La IA hace el borrador y una persona aprueba.</span></label>
-          <label><input type="radio" name="autonomia" value="100 % autónoma"><span><b>100 % autónoma</b><br>Sin revisión humana.</span></label>
-        </div>
-      </div>
-      <p class="aviso" id="avisoAut" hidden>Ojo: la autonomía total se gana después de cientos de ciclos supervisados. Para empezar, recomendamos humano en el bucle.</p>
+      <label class="f">Restricciones o barreras: ¿qué te impide optimizar esta tarea?<textarea id="restricciones" placeholder="Ej.: la información está dispersa en correos, no hay una lista de precios única, el equipo no tiene tiempo para documentar"></textarea></label>
     </div>
   </section>
 
   <section class="step">
-    <div class="step-head"><span class="n">5</span><div><h2>Tu compromiso</h2><p class="hint">Agenda 30 minutos con tu equipo y define el primer paso.</p></div></div>
+    <div class="step-head"><span class="n">5</span><div><h2>Ruta IA a 30 días (sugerida)</h2><p class="hint">Tres etapas para pasar del mapa a la acción. Elige cuándo empiezas y cuál es tu primer paso.</p></div></div>
     <div class="stack">
       <div class="two">
-        <label class="f">Fecha de la reunión con el equipo<input type="date" id="reunion"></label>
+        <label class="f">Fecha tentativa de inicio<input type="date" id="inicio"></label>
         <label class="f">Primer paso concreto<input type="text" id="primerPaso" placeholder="Ej.: reunir las 10 últimas cotizaciones ganadas"></label>
       </div>
       <div class="ruta">
@@ -284,10 +268,10 @@ footer b { color: var(--morado); }
       </div>
       <div class="envio" id="envio" hidden>
         <div>
-          <h3>Comparte tu Task Map con IKU</h3>
-          <p class="hint">Así tu consultor de Fábricas de Productividad puede acompañarte en el siguiente paso.</p>
+          <h3>Envía tu Task Map a IKU para recibir feedback (opcional)</h3>
+          <p class="hint">Un consultor de IKU revisa tu mapa y te escribe con comentarios para el siguiente paso.</p>
         </div>
-        <label class="autoriza"><input type="checkbox" id="autoriza"> <span>Autorizo a IKU S.A.S BIC a tratar los datos de este formulario para acompañar a mi empresa en el programa Fábricas de Productividad, según la Ley 1581 de 2012. <a href="[URL de la política de tratamiento de datos]" target="_blank" rel="noopener">Política de tratamiento de datos</a>.</span></label>
+        <label class="autoriza"><input type="checkbox" id="autoriza"> <span>Autorizo a IKU S.A.S BIC a tratar los datos de este formulario para revisar mi Task Map y enviarme retroalimentación, según la Ley 1581 de 2012. <a href="[URL de la política de tratamiento de datos]" target="_blank" rel="noopener">Política de tratamiento de datos</a>.</span></label>
         <div class="envio-row">
           <button type="button" class="btn solid" id="btnEnviar">Enviar a IKU</button>
           <span class="muted" id="envioEstado" role="status" aria-live="polite"></span>
@@ -299,7 +283,7 @@ footer b { color: var(--morado); }
 
 </main>
 
-<footer><b>IKU Innovation</b> · iku.com.co · <span id="footNota">Tus respuestas se guardan solo en este navegador.</span></footer>
+<footer><a href="https://ikuinnovation.com" target="_blank" rel="noopener">ikuinnovation.com</a> · © 2026 IKU S.A.S BIC · <span id="footNota">Tus respuestas se guardan solo en este navegador.</span></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="printArea"></div>
 
@@ -313,7 +297,6 @@ footer b { color: var(--morado); }
   var KEY = "iku-taskmap-v1";
   var MAX = 6;
   var VALORES = ["Muy bajo", "Bajo", "Medio", "Alto", "Crítico"];
-  var CONTEXTOS = ["Portafolio y fichas técnicas", "Precios y márgenes mínimos", "Voz de marca", "Perfil de cliente ideal", "Historial de casos", "Criterios de calidad"];
   var CUAD = {
     1: { nombre: "Proteger", cls: "q1", rec: "Es criterio humano puro. La IA, como mucho, ayuda a preparar." },
     2: { nombre: "El tesoro de la IA", cls: "q2", rec: "Prioridad: separa señal y ruido, arma el contexto y deja que la IA haga el borrador con revisión humana." },
@@ -323,7 +306,7 @@ footer b { color: var(--morado); }
 
   function vacio() {
     return { id: idNuevo(), enviadoEn: "", correo: "", empresa: "", sector: "", personas: "", responsable: "", fecha: hoy(), tareas: [nuevaTarea(), nuevaTarea(), nuevaTarea()],
-      prioridad: 0, senal: "", ruido: "", contexto: [], ctxOtro: "", validador: "", freno: "", autonomia: "", reunion: "", primerPaso: "" };
+      prioridad: 0, senal: "", ruido: "", restricciones: "", inicio: "", primerPaso: "" };
   }
   function idNuevo() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function nuevaTarea() { return { nombre: "", rol: "", horas: "", valor: 3, ruido: 50 }; }
@@ -341,9 +324,8 @@ footer b { color: var(--morado); }
     prioridad: 0,
     senal: "Entender la necesidad del cliente\nDefinir la estrategia de precio y el margen\nLlamar al decisor para generar confianza",
     ruido: "Buscar PDFs de cotizaciones viejas\nCopiar especificaciones técnicas del catálogo\nFormatear la tabla y redactar los párrafos de presentación",
-    contexto: ["Portafolio y fichas técnicas", "Precios y márgenes mínimos", "Voz de marca"], ctxOtro: "",
-    validador: "Gerente comercial", freno: "Cotizaciones de más de $ 50.000.000 o con cláusulas atípicas de garantía: escalar al comité de gerencia",
-    autonomia: "Humano en el bucle", reunion: "", primerPaso: "Reunir las 10 últimas cotizaciones ganadas y el listado de precios vigente"
+    restricciones: "Las cotizaciones anteriores están dispersas en correos y carpetas personales\nNo hay una lista de precios única y actualizada\nEl equipo comercial no tiene tiempo para documentar",
+    inicio: "", primerPaso: "Reunir las 10 últimas cotizaciones ganadas y el listado de precios vigente"
   };
 
   var S = cargar();
@@ -363,7 +345,7 @@ footer b { color: var(--morado); }
   function tareasValidas() { return S.tareas.map(function (t, i) { return { t: t, i: i }; }).filter(function (o) { return o.t.nombre.trim() !== ""; }); }
 
   /* ---------- Campos simples ---------- */
-  var SIMPLES = ["empresa", "sector", "personas", "responsable", "correo", "fecha", "senal", "ruido", "ctxOtro", "validador", "freno", "reunion", "primerPaso"];
+  var SIMPLES = ["empresa", "sector", "personas", "responsable", "correo", "fecha", "senal", "ruido", "restricciones", "inicio", "primerPaso"];
   function pintarSimples() { SIMPLES.forEach(function (k) { $(k).value = S[k] || ""; }); }
   SIMPLES.forEach(function (k) { $(k).addEventListener("input", function (e) { S[k] = e.target.value; guardar(); }); });
 
@@ -460,21 +442,6 @@ footer b { color: var(--morado); }
     }).join("");
   }
   $("prioridad").addEventListener("change", function (e) { S.prioridad = Number(e.target.value); guardar(); });
-  function pintarContexto() {
-    $("contexto").innerHTML = CONTEXTOS.map(function (c, i) {
-      return '<label><input type="checkbox" id="ctx-' + i + '" value="' + esc(c) + '"' + (S.contexto.indexOf(c) >= 0 ? " checked" : "") + "> " + esc(c) + "</label>";
-    }).join("");
-  }
-  $("contexto").addEventListener("change", function () {
-    S.contexto = Array.prototype.slice.call($("contexto").querySelectorAll("input:checked")).map(function (x) { return x.value; }); guardar();
-  });
-  function pintarAutonomia() {
-    document.querySelectorAll('input[name="autonomia"]').forEach(function (r) { r.checked = r.value === S.autonomia; });
-    $("avisoAut").hidden = S.autonomia !== "100 % autónoma";
-  }
-  document.querySelectorAll('input[name="autonomia"]').forEach(function (r) {
-    r.addEventListener("change", function () { S.autonomia = r.value; guardar(); pintarAutonomia(); });
-  });
 
   /* ---------- Acciones ---------- */
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 2600); }
@@ -486,14 +453,14 @@ footer b { color: var(--morado); }
   $("btnSiLimpiar").addEventListener("click", function () { S = vacio(); guardar(); todo(); $("confirmLimpiar").hidden = true; toast("Listo: la plantilla quedó en blanco."); });
 
   function informe() {
-    var r = resumen(), p = S.tareas[S.prioridad], ctx = S.contexto.slice(); if (S.ctxOtro.trim()) ctx.push(S.ctxOtro.trim());
+    var r = resumen(), p = S.tareas[S.prioridad];
     var filas = r.lista.map(function (o) {
       var q = cuadrante(o.t);
       return "<tr><td>" + (o.i + 1) + "</td><td>" + esc(o.t.nombre) + "</td><td>" + esc(o.t.rol) + '</td><td class="num">' + fmt(n(o.t.horas)) + "</td><td>" + VALORES[o.t.valor - 1] + '</td><td class="num">' + o.t.ruido + " %</td><td>" + q + " · " + CUAD[q].nombre + "</td></tr>";
     }).join("");
     function caja(lab, val) { return '<div class="box avoid"><div class="lab">' + lab + "</div>" + (val && String(val).trim() ? esc(val) : "—") + "</div>"; }
     return '<div class="rep">' +
-      '<div class="rh"><p style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin:0 0 6px">Fábricas de Productividad · Task Map</p>' +
+      '<div class="rh"><p style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin:0 0 6px">Task Map · IA para mipymes</p>' +
       "<h1>" + esc(S.empresa || "Mi empresa") + "</h1>" +
       "<p>" + [S.sector, S.personas ? S.personas + " personas" : "", S.responsable, S.fecha].filter(Boolean).map(esc).join(" · ") + "</p></div>" +
       '<h2>Resumen</h2><div class="cols avoid">' +
@@ -504,13 +471,11 @@ footer b { color: var(--morado); }
       '<h2>Task Map</h2><div class="avoid" style="width:520px;margin:0 auto">' + svgMapa(r.lista, 520, 380) + "</div>" +
       '<h2 style="page-break-before:always">Tarea prioritaria: ' + esc(p && p.nombre ? p.nombre : "—") + "</h2>" +
       '<div class="cols">' + '<div>' + caja("Señal · lo hace la persona", S.senal) + "</div><div>" + caja("Ruido · lo prepara la IA", S.ruido) + "</div></div>" +
-      caja("Contexto que necesita la IA", ctx.join(" · ")) +
-      '<div class="cols"><div>' + caja("Persona que valida", S.validador) + "</div><div>" + caja("Nivel de autonomía", S.autonomia) + "</div></div>" +
-      caja("Freno de mano", S.freno) +
-      "<h2>Compromiso</h2>" +
-      '<div class="cols"><div>' + caja("Reunión con el equipo", S.reunion) + "</div><div>" + caja("Primer paso", S.primerPaso) + "</div></div>" +
-      caja("Ruta de 30 días", "Días 1–10: auditar tareas y ordenar la casa.\nDías 11–20: redactar 3 documentos de contexto (voz de marca, cliente ideal, criterios de entrega).\nDías 21–30: probar una herramienta oficial, con revisión humana, en el cuello de botella.") +
-      '<p class="foot">IKU Innovation · iku.com.co · Cápsula de IA para mipymes · Fábricas de Productividad</p></div>';
+      caja("Restricciones o barreras", S.restricciones) +
+      "<h2>Ruta IA a 30 días (sugerida)</h2>" +
+      '<div class="cols"><div>' + caja("Fecha tentativa de inicio", S.inicio) + "</div><div>" + caja("Primer paso", S.primerPaso) + "</div></div>" +
+      caja("Las tres etapas", "Días 1–10: auditar tareas y ordenar la casa.\nDías 11–20: redactar 3 documentos de contexto (voz de marca, cliente ideal, criterios de entrega).\nDías 21–30: probar una herramienta oficial, con revisión humana, en el cuello de botella.") +
+      '<p class="foot">ikuinnovation.com · © 2026 IKU S.A.S BIC · Task Map · IA para mipymes</p></div>';
   }
   function nombreArchivo() {
     var emp = (S.empresa || "Mi empresa").replace(/[\\/:*?"<>|_]+/g, " ").trim();
@@ -546,12 +511,12 @@ footer b { color: var(--morado); }
     else { est.className = "muted"; est.textContent = ""; }
   }
   function paquete() {
-    var r = resumen(), p = S.tareas[S.prioridad] || {}, ctx = S.contexto.slice(); if (S.ctxOtro.trim()) ctx.push(S.ctxOtro.trim());
+    var r = resumen(), p = S.tareas[S.prioridad] || {};
     return {
       id: S.id, empresa: S.empresa, sector: S.sector, personas: S.personas, responsable: S.responsable, correo: S.correo, fecha: S.fecha,
       horasSemana: Math.round(r.horas * 10) / 10, horasMecanicasMes: Math.round(r.ruidoMes * 10) / 10, tareasQ2: r.q2,
-      prioritaria: p.nombre || "", senal: S.senal, ruido: S.ruido, contexto: ctx.join(" · "), validador: S.validador,
-      freno: S.freno, autonomia: S.autonomia, reunion: S.reunion, primerPaso: S.primerPaso,
+      prioritaria: p.nombre || "", senal: S.senal, ruido: S.ruido, restricciones: S.restricciones,
+      inicio: S.inicio, primerPaso: S.primerPaso,
       tareas: r.lista.map(function (o) { var q = cuadrante(o.t); return { n: o.i + 1, nombre: o.t.nombre, rol: o.t.rol, horas: n(o.t.horas), valor: o.t.valor, ruido: o.t.ruido, cuadrante: q + " · " + CUAD[q].nombre }; })
     };
   }
@@ -574,7 +539,7 @@ footer b { color: var(--morado); }
   }
   $("btnEnviar").addEventListener("click", enviar);
 
-  function todo() { pintarSimples(); pintarTareas(); pintarMapa(); pintarPrioridad(); pintarContexto(); pintarAutonomia(); pintarEnvio(); }
+  function todo() { pintarSimples(); pintarTareas(); pintarMapa(); pintarPrioridad(); pintarEnvio(); }
   todo();
 })();
 </script>

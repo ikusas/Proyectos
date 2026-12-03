@@ -1,5 +1,5 @@
 /**
- * Receptor de la plantilla Task Map · Fábricas de Productividad (IKU Innovation)
+ * Receptor de la plantilla Task Map · IA para mipymes (IKU Innovation)
  *
  * Qué hace: cada vez que una empresa pulsa «Enviar a IKU», guarda sus respuestas
  * en esta hoja de Google Sheets.
@@ -16,8 +16,8 @@ const HOJA_TAREAS = 'Tareas';
 const COLUMNAS_RESPUESTAS = [
   'Recibido', 'ID envío', 'Empresa', 'Sector', 'Personas', 'Responsable', 'Correo',
   'Fecha del ejercicio', 'Horas por semana', 'Horas mecánicas al mes', 'Tareas en cuadrante 2',
-  'Tarea prioritaria', 'Señal (persona)', 'Ruido (IA)', 'Contexto que necesita', 'Quién valida',
-  'Freno de mano', 'Autonomía', 'Reunión con el equipo', 'Primer paso'
+  'Tarea prioritaria', 'Señal (persona)', 'Ruido (IA)', 'Restricciones o barreras',
+  'Fecha tentativa de inicio', 'Primer paso'
 ];
 const COLUMNAS_TAREAS = [
   'Recibido', 'ID envío', 'Empresa', '#', 'Tarea', 'Quién la hace',
@@ -38,8 +38,8 @@ function doPost(e) {
     hoja_(libro, HOJA_RESPUESTAS, COLUMNAS_RESPUESTAS).appendRow([
       ahora, d.id, d.empresa, d.sector, d.personas, d.responsable, d.correo,
       d.fecha, d.horasSemana, d.horasMecanicasMes, d.tareasQ2,
-      d.prioritaria, d.senal, d.ruido, d.contexto, d.validador,
-      d.freno, d.autonomia, d.reunion, d.primerPaso
+      d.prioritaria, d.senal, d.ruido, d.restricciones,
+      d.inicio, d.primerPaso
     ].map(limpiar_));
 
     const tareas = Array.isArray(d.tareas) ? d.tareas.slice(0, 6) : [];
@@ -61,7 +61,7 @@ function doPost(e) {
 
 /** Permite comprobar en el navegador que la aplicación está publicada. */
 function doGet() {
-  return json_({ ok: true, servicio: 'Task Map · Fábricas de Productividad' });
+  return json_({ ok: true, servicio: 'Task Map · IA para mipymes' });
 }
 
 /* ---------- Utilidades ---------- */
