@@ -303,7 +303,7 @@ footer a { color: var(--morado); font-weight: 700; text-decoration: none; }
   var VALORES = ["Muy bajo", "Bajo", "Medio", "Alto", "Crítico"];
   var CUAD = {
     1: { nombre: "Proteger", cls: "q1", rec: "Es criterio humano puro. La IA, como mucho, ayuda a preparar." },
-    2: { nombre: "El tesoro de la IA", cls: "q2", rec: "Prioridad: separa señal y ruido, arma el contexto y deja que la IA haga el borrador con revisión humana." },
+    2: { nombre: "Potenciar con IA", cls: "q2", rec: "Prioridad: separa señal y ruido, arma el contexto y deja que la IA haga el borrador con revisión humana." },
     3: { nombre: "Dejar quieto", cls: "q3", rec: "No vale la pena invertir aquí. Simplifica o déjala como está." },
     4: { nombre: "Automatizar o eliminar", cls: "q4", rec: "No necesita IA generativa: automatiza con reglas simples o elimina el trámite." }
   };
@@ -323,7 +323,7 @@ footer a { color: var(--morado); font-weight: 700; text-decoration: none; }
       { nombre: "Transcribir datos de facturas al sistema", rol: "Auxiliar contable", horas: "10", valor: 1, ruido: 100 },
       { nombre: "Responder dudas recurrentes de clientes", rol: "Ejecutivos de cuenta", horas: "8", valor: 3, ruido: 70 },
       { nombre: "Definir estrategia de precios con clientes clave", rol: "Gerente general", horas: "3", valor: 5, ruido: 10 },
-      { nombre: "Consolidar el reporte semanal de ventas", rol: "Ejecutivo de cuenta", horas: "4", valor: 2, ruido: 90 }
+      { nombre: "Consolidar el informe mensual de inventario", rol: "Auxiliar de bodega", horas: "0.5", valor: 2, ruido: 90 }
     ],
     prioridad: 0,
     senal: "Entender la necesidad del cliente\nDefinir la estrategia de precio y el margen\nLlamar al decisor para generar confianza",
@@ -402,7 +402,7 @@ footer a { color: var(--morado); font-weight: 700; text-decoration: none; }
     s += '<rect x="' + m.l + '" y="' + y25 + '" width="' + (x8 - m.l) + '" height="' + (m.t + H - y25) + '" fill="#f7f6fb"/>';
     s += '<rect x="' + x8 + '" y="' + y25 + '" width="' + (m.l + W - x8) + '" height="' + (m.t + H - y25) + '" fill="#fece62" fill-opacity="0.75"/>';
     s += '<text x="' + (m.l + 10) + '" y="' + (m.t + 22) + '" font-size="13" font-weight="700" fill="#3d5d6f">1 · Proteger</text>';
-    s += '<text x="' + (x8 + 10) + '" y="' + (m.t + 22) + '" font-size="13" font-weight="700" fill="#ffffff">2 · El tesoro de la IA</text>';
+    s += '<text x="' + (x8 + 10) + '" y="' + (m.t + 22) + '" font-size="13" font-weight="700" fill="#ffffff">2 · Potenciar con IA</text>';
     s += '<text x="' + (m.l + 10) + '" y="' + (m.t + H - 10) + '" font-size="13" font-weight="700" fill="#615d59">3 · Dejar quieto</text>';
     s += '<text x="' + (x8 + 10) + '" y="' + (m.t + H - 10) + '" font-size="13" font-weight="700" fill="#1e3442">4 · Automatizar o eliminar</text>';
     [0, 4, 8, 12, 16, 20].forEach(function (v) { s += '<text x="' + x(v) + '" y="' + (m.t + H + 18) + '" font-size="11" text-anchor="middle" fill="#615d59">' + (v === 20 ? "20+" : v) + "</text>"; });
